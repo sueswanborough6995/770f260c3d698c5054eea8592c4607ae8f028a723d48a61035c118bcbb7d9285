@@ -1,0 +1,15 @@
+Pass PCR True Negative RITM0356328
+Pass PCR False Negative RITM0356325 date literal
+
+--Warnings small amount RITM0356338 (could replace?)
+Warnings big amount  RITM0356329
+Warnings -> Fail  RITM0356339, --RITM0356395. Journal tables missing, good warnings. (Could replace one of them?)
+Warnings -> Okay, specific warning RITM0356332
+
+
+Errors, not enough RITM0356401, date literal error is missing
+Errors correctly identified: RITM0356464 (specific error message for NULL_DATE), RITM0356322 (on human glance, it looks correct, but the error indicates a similar but actually incorrect part of the script later)
+RITM0369372.sql (very very long tedious script that the tool caught errors for quickly)
+
+Financial Impact: RITM0356327
+Incorrect PCR Number: RITM0356326

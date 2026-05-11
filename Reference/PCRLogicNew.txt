@@ -1,0 +1,351 @@
+
+
+
+import argparse
+
+import re
+
+
+# Create the argument parser
+
+parser = argparse.ArgumentParser(description='Pass the PCR file path to this script.')
+
+
+
+# Add an argument for the file path
+
+parser.add_argument('file_path', type=str, help='Path to the file')
+
+
+# Parse the arguments
+
+args = parser.parse_args()
+
+
+# Store the file path in a variable
+
+file_path_ = args.file_path
+
+
+# Establish the RITM number patterns to extract from the file path
+
+pcr = r'RITM.{7}'
+
+
+
+# Extract the RITM number from the file path
+
+ritm = re.search(file_path_, pcr)
+
+
+# establish the -99 pattern of the RITM
+
+pcr2 = '-99'+ ritm[-5]
+
+
+# Search for pattern CREATE TABLE STG_CONV
+stg_conv = r'CREATE TABLE STG_CONV.PCR_' + ritm'
+
+
+# search for patterns UPDATE_DATE AND UPDATE_BY
+
+update_date = r'\bUPDATE_DATE\s*=\s*[^,\s]+'
+
+updated_by = r'\bUPDATED_BY\s*=\s*[^,\s]+'
+
+
+# Search for patterns  CREATED_BY and CREATE_DATE for insert statements
+
+created_by = r'\bCREATED_BY\s*=\s*[^,\s]+'
+
+create_date = r'\bCREATED_BY\s*=\s*[^,\s]+'
+
+
+
+# Search for patterns for deletes from WARR_INSTR
+
+warr_instr = r'DELETE FROM.*?WARR_INSTR'
+
+
+# Search for CREATE_DATE and UPDATE_DATE have values and the values are not TRUNC(SYSDATE)
+
+create_dates = r'\bcreate_date\s*=\s*(?<!TRUNC\()\bSYSDATE\b'
+
+
+update_dates = r'\bupdate_date\s*=\s*(?<!TRUNC\()\bSYSDATE\b'
+
+
+# Search for WorkFlow tables data changes
+
+wf_inserts = r'INSERT INTO.*?WF_'
+
+wf_deletes = r'DELETE FROM.*?WF_'
+
+wf_updates = r'UPDATE.*?WF_'
+
+
+
+# check serveroutput is off
+
+server_output = r'(SERVEROUTPUT.*?OFF)'
+
+
+
+# check for sec_user_id columns
+
+sec_user_id = r'\bSEC_USER_ID\s*74999\b'
+
+
+
+# check the PCR history
+
+pcr_history = (r'\bEXEC\s+INSERT_PCR_HISTORY\(\s*P_PCR_IDENTIFIER\s*=>\s*RITM.{7}\s*,\s*P_DESCR\s*=>')
+
+
+# commits are commented out
+
+commit_pattern = r'(...)(?=commit)'
+
+
+# Open and read the file
+
+try:
+
+   #read file
+   with open(file_path_, 'r') as file:
+        content= file.read()
+
+   # Find ritm matches
+
+      ritm_matches = re.Findall(ritm, content)
+
+
+      if ritm_matches:
+         print(f"found {len(ritm_matches)} occurences of the pattern ritm :")
+         for i, match in enumerate(ritm_matches, start=1):
+             print(f"{i}: {match}")
+
+      else:
+         print("No occurences of the pattern found. Please do not approve this PCR")
+
+
+
+   # Find -99 matches
+
+      pcr2_matches = re.Findall(pcr2,content)
+
+
+      if pcr2_matches:
+         print(f"found {len(pcr2_matches)} occurences of the pattern pcr2 :")
+         for j, match in enumerate(pcr2_matches, start=1):
+             print(f"{j}: {match}")
+
+      else:
+         print("No occurences of the pattern found. Please do not approve this PCR")
+
+
+   # Find stg_conv  
+
+     stg_conv_matches = re.Findall(stg_conv,content)
+
+     
+      if stg_conv_matches:
+         print(f"found  {len(stg_conv_matches)} occurences of the pattern stg_conv :") 
+         for k, match in enumerate(stg_conv_matches, start=1):
+             print(f"{k}: {match}")
+
+      else:
+         print("No occurences of the pattern found.")
+
+
+    # Find update_date patterns
+
+    # Find update_by patterns
+
+   with open(file_path, 'r') as file
+        for line in file:
+             if re.search(update_date, line, re.IGNORECASE):
+                print(f"UPDATE_DATE found in line: {line.strip()}")
+
+
+             if re.search(updated_by, line, re.IGNORECASE):
+                print("f"UPDATED_BY found in line: {line.strip()}")
+
+
+
+
+   # Find  inserts for CREATED_BY and CREATE_DATE patterns
+
+   with open(file_path, 'r') as file
+        for line in file:
+             if re.search(created_by, line, re.IGNORECASE):
+                print(f"CREATED_BY found in line: {line.strip()}")
+
+
+             if re.search(create_date, line, re.IGNORECASE):
+                print("f"CREATE_DATE found in line: {line.strip()}")
+
+
+  
+
+   # Find warr_instr pattern
+
+      warr_instr_matches = re.Findall(warr_instr,content)
+
+      if warr_instr_matches:
+         print(f"found {len(warr_instr_matches)} occurences of the patterns warr_instr.  DO NOT APPROVE THIS PCR :")
+         for o, match in enumerate(warr_instr_matches, start=1):
+             print(f"{o}: {match})
+
+      else:
+         print("No occurences of the pattern found.")
+
+
+
+   # check for CREATE_DATE where the value is TRUNC(SYSDATE)
+
+      create_dates_matches = re.search(create_dates,content,re.IGNORECASE)
+
+       # Check if the create_dates pattern matches
+
+         if create_dates_matches:
+            print(" The implementation details contains CREATE statements that assigns SYSDATE (not TRUNC(SYSDATE)) to 'create_date'.")
+
+        else:
+           print(" The implementation details does not assign SYSDATE or assigns TRUNC(SYSDATE) to 'create_date'.")
+       
+
+
+   # check for UPDATE_DATE where the value is TRUNC(SYSDATE)
+
+      update_dates_matches = re.search(update_dates,content,re.IGNORECASE)
+
+       # Check if the updates_dates pattern matches
+
+         if update_dates_matches:
+            print(" The implementation details contains UPDATE statements that assigns SYSDATE (not TRUNC(SYSDATE)) to 'update_date'.")
+
+
+         else:
+           print(" The implementation details does not assign SYSDATE or assigns TRUNC(SYSDATE) to 'update_date'.")
+       
+
+
+   # check for inserts into the workflow tables
+
+      wf_inserts_matches = re.Findall(wf_inserts,content)
+
+      if wf_inserts_matches:
+         print(f"found {len(wf_insert_matches)} occurences of the pattern wf_inserts. Please email Paul wells or AEA for confirmation.")
+         for r, match in enumerate(wf_inserts_matches, start=1):
+             print(f"{r}: {match}")
+
+
+      else:
+        print("No occurences of inserts into workflow tables.")
+
+
+   # Check for deletes into the workflow tables
+
+       wf_deletes_matches = re.Findall(wf_deletes,content)
+
+       if wf_deletes_matches:
+          print(f"found {len(wf_deletes_matches)} occurences of the pattern wf_deletes. Please email Paul Wells or AEA for confirmation.")
+          for s, match in enumerate(wf_deletes_matches, start=1):
+              print(f"{s}: {match}")
+
+
+       else:
+         print("No occurences of deletes from workflow tables.")
+
+
+   # Check for updates to workflow tables
+
+       wf_updates_matches = re.Findall(wf_updates,content)
+
+       if wf_updates_matches:
+          print(f"found {len(wf_updates_matches)} occurences of the pattern wf_updates. Please email Paul Wells or AEA for confirmation.")
+          for t, match in enumerate(wf_updates_matches, start=1):
+             print(f"{t}: {match}")
+
+
+       else:
+         print("No occurences of updates from workflow tables.")
+
+
+
+
+   # Check that SERVER OUTPUT is set to OFF
+
+      server_output_matches = re.Findall(server_output,content)
+
+
+      if server_output_matches:
+         print(f"found {len(server_output_matches)} occurences of the pattern server_output.")
+         for u, match in enumerate(server_output_matches, start=1):
+             print(f"{u}: {match}")
+
+
+      else:
+         print("No occurences that shows the server output is set to OFF. Please confirm.")
+
+
+   # check sec_user_id
+      
+     with open(file_path, 'r' as file:
+          for line in file:
+
+          if re.search(pattern, line, re.IGNORECASE):
+             print( f" Match found in line:  {line.strip()} ")
+
+
+
+   
+  # Check PCR history
+
+   with open(file_path, 'r') as file:
+        for line in file:
+            if re.search(pcr_history,content, re.IGNORCASE)
+               print( f" Match found in the line: {line.strip()}")
+          
+
+
+  # Check commits are commented out
+
+      commit_pattern_matches = re.Findall(commit_pattern,content)
+
+      if commit_pattern_matches:
+         print(f"found {len(commit_pattern_matches)} occurences of where the commits are commented out.")
+         for x, match in enumerate(commit_pattern_matches, start=1):
+             print(f"{x}: {match}")
+
+
+      else:
+         print("No occurences where the commits are commented out.")
+
+
+
+except fileNotFoundError:
+
+      print(f"File not found: {file_path}")
+            
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
